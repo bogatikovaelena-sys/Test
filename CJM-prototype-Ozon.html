@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ozon.kz · Кликабельный прототип оплаты в рассрочку</title>
+<style>
+:root{
+  --ink:#0A1F44; --blue:#005BFF; --blue-d:#0048CC; --blue-soft:#E8F0FF; --pink:#F1117E;
+  --gray:#6B7A8D; --gray-l:#9AA8BC; --line:#E6ECF5; --bg:#EEF2F8; --green:#0FA968;
+  --green-soft:#E7F6EF; --amber:#E8930C; --amber-soft:#FFF4E5; --red:#D7263D; --red-soft:#FDEAEE;
+  --white:#fff; --shadow:0 12px 40px rgba(10,31,68,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 70px}
+
+header.top{margin-bottom:22px}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:7px}
+h1{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+h1 .accent{color:var(--blue)}
+.sub{margin-top:10px;color:var(--gray);font-size:14.5px;max-width:780px}
+
+/* Path selector */
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:14px;margin:22px 0 6px}
+@media(max-width:560px){.paths{grid-template-columns:1fr}}
+.path-btn{background:var(--white);border:2px solid var(--line);border-radius:14px;padding:13px 13px;cursor:pointer;text-align:left;transition:.16s}
+.path-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.path-btn.active{border-color:var(--blue);background:var(--blue-soft)}
+.path-btn .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-l)}
+.path-btn.active .tag{color:var(--blue)}
+.path-btn h3{font-size:14px;font-weight:800;margin:5px 0 3px}
+.path-btn .conv{margin-top:8px;font-size:12px;font-weight:800}
+.conv.bad{color:var(--red)} .conv.ok{color:var(--amber)} .conv.good{color:var(--green)} .conv.base{color:var(--blue)}
+
+/* Stage: phone + side panel */
+.stage{display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:start;margin-top:24px}
+@media(max-width:880px){.stage{grid-template-columns:1fr;justify-items:center}}
+
+/* Phone frame */
+.phone-col{display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:18px}
+.phone{width:340px;height:710px;background:#0A1326;border-radius:46px;padding:13px;box-shadow:var(--shadow);position:relative}
+.phone::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#0A1326;border-radius:0 0 18px 18px;z-index:30}
+.screen{width:100%;height:100%;background:var(--white);border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;font-weight:700;color:var(--ink);flex-shrink:0;padding-top:4px}
+.statusbar .right{display:flex;gap:5px;align-items:center;font-size:11px}
+
+/* App header */
+.apphead{background:var(--blue);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.apphead .back{cursor:pointer;font-size:18px;line-height:1;width:22px}
+.apphead .logo{background:#fff;color:var(--blue);width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:16px}
+.apphead .title{font-weight:800;font-size:15px;flex:1}
+.apphead .search{background:rgba(255,255,255,.18);border-radius:8px;padding:7px 12px;font-size:12.5px;color:#dce8ff;flex:1}
+
+.screen-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.screen-body::-webkit-scrollbar{width:0}
+
+/* Catalog grid */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.cat-card{border:1px solid var(--line);border-radius:13px;padding:10px;cursor:pointer;transition:.14s;background:#fff}
+.cat-card:hover{box-shadow:0 6px 16px rgba(10,31,68,.1);transform:translateY(-2px)}
+.cat-card .ph{height:78px;border-radius:9px;background:linear-gradient(135deg,#EAF0FB,#d6e4fb);display:grid;place-items:center;font-size:34px;margin-bottom:8px}
+.cat-card .nm{font-size:11.5px;font-weight:600;line-height:1.3;height:30px;overflow:hidden}
+.cat-card .pr{font-size:14px;font-weight:800;margin-top:6px}
+.cat-card .inst{font-size:10px;color:var(--blue);font-weight:700;margin-top:3px}
+
+/* Product page */
+.pdp-img{height:185px;border-radius:14px;background:linear-gradient(135deg,#EAF0FB,#d2e1fb);display:grid;place-items:center;font-size:76px}
+.pdp-nm{font-size:16px;font-weight:800;line-height:1.25}
+.pdp-rate{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--gray)}
+.pdp-price{font-size:26px;font-weight:800}
+.inst-banner{background:var(--blue-soft);border-radius:12px;padding:11px 13px;font-size:12.5px}
+.inst-banner b{color:var(--blue)}
+.pre-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;margin-top:7px}
+
+/* Generic UI */
+.sec-title{font-size:14px;font-weight:800}
+.muted{font-size:12px;color:var(--gray)}
+.pay-row{display:flex;align-items:center;gap:11px;padding:13px 13px;border:1.6px solid var(--line);border-radius:13px;font-size:13px;font-weight:600;cursor:pointer;transition:.13s;background:#fff}
+.pay-row:hover{border-color:#b9ccea}
+.pay-row.sel{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.pay-row .ic{font-size:20px;width:24px;text-align:center}
+.pay-row .meta{margin-left:auto;font-size:10.5px;color:var(--gray);font-weight:600}
+.pay-row.sel .meta{color:var(--blue)}
+
+.field{border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.field .lab{color:var(--gray-l);font-size:10.5px}
+.field .val{font-weight:700}
+.field.filled{border-color:var(--green);background:var(--green-soft)}
+.field.filled .val{color:var(--green)}
+
+.otp{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.otp span{width:38px;height:46px;border:1.5px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:800;color:var(--ink)}
+.otp span.f{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+
+.qr-box{align-self:center;width:158px;height:158px;border-radius:14px;padding:10px;background:#fff;border:2px solid var(--ink);margin:6px auto;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:3px}
+.qr-box i{background:var(--ink);border-radius:2px}
+.qr-box i.o{background:transparent}
+
+.bank-opt{display:flex;align-items:center;gap:11px;padding:12px 13px;border:1.6px solid var(--line);border-radius:13px;cursor:pointer;font-weight:700;font-size:13px;transition:.13s}
+.bank-opt:hover{border-color:#b9ccea}
+.bank-opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.bank-opt .dot{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
+
+.seg{display:flex;gap:11px;align-items:center;padding:12px 13px;border-radius:13px;font-size:12px;border:1.6px solid var(--line);cursor:pointer;transition:.13s}
+.seg:hover{transform:translateY(-1px)}
+.seg .si{font-size:16px;line-height:1}
+.seg b{font-size:13px;display:block}
+.seg span{font-size:10.5px;color:var(--gray)}
+.seg.green{background:var(--green-soft);border-color:#B6E3CC}.seg.green .si{color:var(--green)}
+.seg.amber{background:var(--amber-soft);border-color:#F3D9A8}.seg.amber .si{color:var(--amber)}
+.seg.red{background:var(--red-soft);border-color:#F2C2CC;cursor:not-allowed;opacity:.85}.seg.red .si{color:var(--red)}.seg.red b{text-decoration:line-through}
+
+.limit-card{background:linear-gradient(135deg,var(--green),#0c8f59);color:#fff;border-radius:14px;padding:14px;text-align:center}
+.limit-card .big{font-size:22px;font-weight:800}
+.limit-card .lab{font-size:11px;opacity:.92}
+
+.spinner{align-self:center;width:48px;height:48px;border:4px solid var(--blue-soft);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.success-ic{align-self:center;width:74px;height:74px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;font-size:40px;color:var(--green);margin:18px auto 6px}
+
+.cta{margin-top:auto;background:var(--blue);color:#fff;text-align:center;padding:15px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:pointer;transition:.13s;flex-shrink:0}
+.cta:hover{background:var(--blue-d)}
+.cta.ghost{background:#fff;color:var(--blue);border:1.6px solid var(--blue)}
+.cta.green{background:var(--green)}.cta.green:hover{background:#0c8f59}
+
+.dropbadge{position:absolute;top:40px;right:10px;background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:3px 7px;border-radius:999px;z-index:20}
+.fastbadge{position:absolute;top:40px;right:10px;background:var(--green);color:#fff;font-size:9px;font-weight:800;padding:3px 7px;border-radius:999px;z-index:20}
+
+/* progress dots */
+.dots{display:flex;gap:7px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--blue);width:22px;border-radius:999px}
+.dots i.done{background:var(--green)}
+
+/* Side panel */
+.panel{padding-top:6px}
+.panel .ptag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:6px}
+.panel h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+.panel .plead{color:var(--gray);font-size:14px;margin-bottom:18px}
+.metrics{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.metric{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:11px 14px;flex:1;min-width:120px}
+.metric .mv{font-size:19px;font-weight:800}
+.metric .ml{font-size:11px;color:var(--gray);margin-top:2px}
+.stepinfo{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(10,31,68,.05)}
+.stepinfo .si-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.stepinfo .si-num{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
+.stepinfo.drop .si-num{background:var(--red)} .stepinfo.fast .si-num{background:var(--green)}
+.stepinfo .si-h{font-size:15px;font-weight:800}
+.stepinfo .si-d{font-size:13px;color:var(--gray);margin-bottom:10px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.chip.drop{background:var(--red-soft);color:var(--red)} .chip.fast{background:var(--green-soft);color:var(--green)}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav button{flex:1;padding:11px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:.13s;color:var(--ink)}
+.nav button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.nav button:disabled{opacity:.4;cursor:not-allowed}
+.nav button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nav button.primary:hover{background:var(--blue-d)}
+.hint{font-size:12px;color:var(--gray-l);margin-top:12px;text-align:center}
+
+footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--gray-l)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:7px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Ozon Fintech · Казахстан · Кликабельный UX-прототип</div>
+    <h1>Путь покупателя в приложении <span class="accent">Ozon.kz</span></h1>
+    <p class="sub">Интерактивный макет к стратегии 2026. Сравните два сценария — «как сейчас» и предлагаемый единый UX (прескоринг, все способы оплаты на одном экране, шире пул банков, оптимизированное подписание). Кликайте по экранам телефона, как в настоящем приложении.</p>
+  </header>
+
+  <div class="paths" id="paths"></div>
+
+  <div class="stage">
+    <div class="phone-col">
+      <div class="phone"><div class="screen" id="screen"></div></div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <footer>
+    <div class="legend">
+      <span><i style="background:var(--blue)"></i>Стандартный шаг</span>
+      <span><i style="background:var(--red)"></i>Точка отвала</span>
+      <span><i style="background:var(--green)"></i>Ускоренный / устранённый шаг</span>
+    </div>
+    Кликабельный прототип для защиты продукта «Рассрочка в СНГ». Цифры конверсии — модельные, для иллюстрации стратегии.
+  </footer>
+</div>
+
+<script>
+/* ---------- shared screen builders ---------- */
+const PROD = { emoji:"📱", name:"Смартфон Galaxy A55 256 ГБ", price:"189 990 ₸", rate:"4.8 ★ · 1240 отзывов" };
+
+function statusbar(){
+  return `<div class="statusbar"><span>9:41</span><span class="right">5G &nbsp; 100%</span></div>`;
+}
+function catalog(){
+  const items=[
+    ["📱","Смартфон Galaxy A55","189 990 ₸","от 15 832 ₸/мес"],
+    ["💻","Ноутбук Lenovo IdeaPad","349 900 ₸","от 29 158 ₸/мес"],
+    ["🎧","Наушники Sony WH-1000","129 990 ₸","от 10 832 ₸/мес"],
+    ["⌚","Часы Apple Watch SE","159 900 ₸","от 13 325 ₸/мес"],
+  ];
+  return `${statusbar()}
+  <div class="apphead"><span class="logo">O</span><div class="search">Поиск на Ozon.kz</div></div>
+  <div class="screen-body">
+    <div class="sec-title">Смартфоны и гаджеты</div>
+    <div class="muted">Покупайте в рассрочку 0-0-6 без переплаты</div>
+    <div class="cat-grid">
+      ${items.map((it,i)=>`<div class="cat-card" ${i===0?'data-go="next"':''}>
+        <div class="ph">${it[0]}</div><div class="nm">${it[1]}</div>
+        <div class="pr">${it[2]}</div><div class="inst">${it[3]}</div></div>`).join("")}
+    </div>
+  </div>`;
+}
+function pdp(opts={}){
+  const pre = opts.pre ? `<div class="pre-badge">✓ Вам одобрят с высокой вероятностью</div>`:"";
+  return `${statusbar()}
+  <div class="apphead"><span class="back" data-go="back">‹</span><div class="title">Товар</div></div>
+  <div class="screen-body">
+    <div class="pdp-img">${PROD.emoji}</div>
+    <div class="pdp-nm">${PROD.name}</div>
+    <div class="pdp-rate">${PROD.rate}</div>
+    <div class="pdp-price">${PROD.price}</div>
+    <div class="inst-banner">В рассрочку <b>от 15 832 ₸/мес</b> на 12 месяцев без переплаты ${pre}</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Купить в рассрочку</div></div>`;
+}
+function checkout(opts={}){
+  const rows = opts.rows || [
+    ["💳","Картой онлайн",false,""],
+    ["📅","Рассрочка 6 / 12 мес.",true,"выбрано"],
+  ];
+  return `${statusbar()}
+  <div class="apphead"><span class="back" data-go="back">‹</span><div class="title">Оформление</div></div>
+  <div class="screen-body">
+    <div style="display:flex;gap:11px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:11px">
+      <div class="ph" style="width:50px;height:50px;border-radius:11px;background:linear-gradient(135deg,#EAF0FB,#d6e4fb);display:grid;place-items:center;font-size:24px">${PROD.emoji}</div>
+      <div style="flex:1"><div style="font-size:12.5px;font-weight:600">${PROD.name}</div></div>
+      <div style="font-size:14px;font-weight:800">${PROD.price}</div>
+    </div>
+    <div class="sec-title">Способ оплаты</div>
+    ${rows.map(r=>`<div class="pay-row ${r[2]?'sel':''}" ${r[3]==='nav'?'data-go="next"':''}><span class="ic">${r[0]}</span>${r[1]}${r[3]&&r[3]!=='nav'?`<span class="meta">${r[3]}</span>`:''}</div>`).join("")}
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">${opts.cta||'Оформить рассрочку'}</div></div>`;
+}
+
+/* ---------- PATHS: each = ordered list of {screen, panel} ---------- */
+const PATHS = {
+ current:{
+  tag:"Как сейчас", title:"Через брокера", conv:"9%", convClass:"bad",
+  metrics:[["9%","конверсия 5→11"],["9","шагов клиента"],["5%","комиссия брокера"]],
+  steps:[
+   {scr:()=>catalog(), type:"std", n:1, h:"Каталог Ozon.kz", d:"Клиент ищет товар. У карточек видна цена и ежемесячный платёж по рассрочке.", chips:["70% смотрят карточку"]},
+   {scr:()=>pdp(), type:"std", n:2, h:"Карточка товара", d:"Покупатель видит платёж по рассрочке и нажимает «Купить в рассрочку».", chips:["40% в корзину"]},
+   {scr:()=>checkout(), type:"std", n:3, h:"Чекаут — выбор оплаты", d:"Доступна только рассрочка 6/12 мес. Клиент выбирает срок и переходит к оформлению.", chips:["80% доходят до чекаута","35% выбирают рассрочку"]},
+   {scr:()=>redirect(), type:"drop", n:4, h:"Загрузка страницы брокера (webview)", d:"Открывается webview брокера под брендом Ozon (Powered by Brokerage24). Потери, вероятно, на скорости/стабильности загрузки.", chips:["90% переходят","скорость загрузки"]},
+   {scr:()=>iinManual(), type:"drop", n:5, h:"Ввод ИИН и телефона", d:"Клиент впервые вводит ИИН (у Ozon его нет) и телефон. Ручной ввод, возможны ошибки.", chips:["80% заполняют","ручной ввод ИИН"]},
+   {scr:()=>otpScreen(), type:"std", n:6, h:"Ввод кода из SMS", d:"Вводит ОТП. Код может не прийти или истечь.", chips:["90% вводят ОТП"]},
+   {scr:()=>scoringSeq(), type:"drop", n:7, h:"Решения банков (параллельно)", d:"Заявка уходит во все банки сразу, клиент видит ответы. Но одобряет лишь часть: узкий пул и коррелирующие риск-политики — суммарно ~40%.", chips:["40% одобрение","узкий пул / корреляция"]},
+   {scr:()=>esign({plain:true}), type:"drop", n:8, h:"Подписание (ПЭП по СМС)", d:"Селфи-идентификация и подпись СМС-кодом в webview, без перехода в банк. Потери на liveness/СМС/числе согласий.", chips:["60% доходят","liveness/СМС"]},
+   {scr:()=>done("Заём оформлен","После подписания сделка закрыта; в Ozon показывается финальный статус."), type:"std", n:9, h:"Выдача займа", d:"Итог: 9% сквозной конверсии. Основные потери — одобрение (40%) и блок подписания.", chips:["итог 9%"]},
+  ]
+ },
+ proposed:{
+  tag:"Предлагаемый UX", title:"Единый улучшенный флоу", conv:"~23%", convClass:"good",
+  metrics:[["~23%","конверсия 5→11"],["−отказы","прескоринг + шире пул"],["~3%","эфф. комиссия"]],
+  steps:[
+   {scr:()=>pdp({pre:true}), type:"fast", n:1, h:"Карточка с пометкой одобрения", d:"Прескоринг (оценка извне по согласию) заранее оценил клиента → на витрине видна пометка «вероятно одобрят». Меньше отказов и фрустрации.", chips:["прескоринг на витрине"]},
+   {scr:()=>checkoutAll(), type:"fast", n:2, h:"Чекаут: все способы оплаты сразу", d:"Единый экран: «Рассрочка / кредит» (вместе — прескоринг деликатно подсветит наиболее вероятные к одобрению), оплата в своём банке по QR, BNPL из лимита. Кнопки кликабельны — попробуйте.", chips:["рассрочка / кредит","QR · BNPL — кликабельны"]},
+   {scr:()=>iinAuto(), type:"fast", n:3, h:"Заявка: телефон подставлен", d:"Телефон из профиля Ozon, авто-ОТП. ИИН вводится впервые и сохраняется для повторных заявок. webview грузится стабильно.", chips:["UX-полиш","80%→84%"]},
+   {scr:()=>scoringParallel(), type:"fast", n:4, h:"Шире пул банков", d:"Заявка уже параллельна; добавляем банки/МФО с НЕкоррелирующими риск-политиками + умная маршрутизация. Одобрение 40%→50%+.", chips:["40%→50%+","некоррелирующий пул"]},
+   {scr:()=>esign(), type:"fast", n:5, h:"Оптимизированное подписание (ПЭП)", d:"СМС-подпись без перехода в банк. Упрощаем селфи, доставляемость СМС, число согласий. При отказе — «спасение»: меньшая сумма/срок.", chips:["60%→68%","спасение отказа"]},
+   {scr:()=>done("Готово — заём выдан","Брошенные заявки возвращаем push/SMS. Лояльным клиентам банка QR-канал идёт мимо брокера (комиссия ~0%)."), type:"fast", n:6, h:"Выдача и удержание", d:"Итог: сквозная конверсия ~23% против 9%; эффективная комиссия снижается за счёт QR и прямых интеграций.", chips:["итог ~23%","комиссия ~3%"]},
+  ]
+ }
+};
+
+/* unified checkout with all payment options */
+function checkoutAll(){return `${statusbar()}
+  <div class="apphead" style="background:#0A1326"><span class="back" data-go="back">✕</span><div class="title">Оформление заказа</div></div>
+  <div class="screen-body" style="gap:10px">
+    <div class="sec-title">Способ оплаты</div>
+    <div class="muted" style="margin-top:-4px">Подберём для вас подходящие условия рассрочки и кредита</div>
+    <div class="pay-row" style="padding:10px 12px"><span class="ic">💳</span>Картой онлайн<span class="meta">Visa · Mastercard</span></div>
+    <div class="pay-row sel" data-sub="parts" style="padding:10px 12px"><span class="ic">📅</span>Рассрочка / кредит<span class="meta">подобрать ›</span></div>
+    <div class="pay-row" data-sub="qr" style="padding:10px 12px"><span class="ic">🟡</span>Оплата в своём банке (QR)<span class="meta">Kaspi/Freedom ›</span></div>
+    <div class="pay-row" data-sub="bnpl" style="padding:10px 12px"><span class="ic">⚡</span>BNPL — из лимита сервиса<span class="meta">Solva/Aerpay ›</span></div>
+    <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:2px">
+      <div style="font-size:12px;font-weight:800;margin-bottom:7px">Ваш заказ</div>
+      ${[["Товары","189 990 ₸"],["Скидка","−6 364 ₸"],["Доставка","Без доплат"]].map(r=>`<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-bottom:4px"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;border-top:1px solid var(--line);padding-top:7px;margin-top:3px"><span>Итого</span><span>183 626 ₸</span></div>
+    </div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-sub="parts">Оформить заказ</div></div>`;}
+
+/* sub-flows opened from checkoutAll.
+   parts → подбор условий, затем data-go="next" возвращает в основной флоу (заявка→пул→подпись)
+   qr/bnpl → самостоятельные ветки со своим финалом (data-go="restart") */
+const SUBVIEWS = {
+  parts: [ () => partsOffers() ],
+  qr:    [ () => qrScreen(), () => bankApp(), () => done("Оплачено через банк","QR-канал: оформление в своём банке, мимо брокера → комиссия ~0%. Минуем ИИН, ОТП и скоринг.") ],
+  bnpl:  [ () => bnplSelect(), () => bnplConfirm(), () => done("Оплачено через BNPL","Оплата из лимита привычного сервиса. Лимит одобрен ранее — заявка и скоринг не нужны.") ],
+};
+
+/* «Рассрочка / кредит» → прескоринг деликатно подсвечивает наиболее вероятные к одобрению варианты */
+function partsOffers(){return `${statusbar()}
+  <div class="apphead" style="background:#0A1326"><span class="back" data-subback="1">‹</span><div class="title">Рассрочка и кредит</div></div>
+  <div class="screen-body">
+    <div class="muted">Подобрали подходящие вам условия — отметили те, что одобрят с наибольшей вероятностью:</div>
+    <div class="seg green" data-go="next"><span class="si">✓</span><div><b>Рассрочка 12 мес. · 0-0-12</b><span>Вам уже доступно · 15 832 ₸/мес</span></div></div>
+    <div class="seg green" data-go="next"><span class="si">●</span><div><b>Кредит 24 мес.</b><span>Скорее всего одобрят · 8 730 ₸/мес</span></div></div>
+    <div class="seg amber" data-go="next"><span class="si">●</span><div><b>Кредит 36 мес. — меньший платёж</b><span>Возможно одобрят · 6 200 ₸/мес</span></div></div>
+    <div class="seg" style="cursor:default;opacity:.7"><span class="si" style="color:var(--gray-l)">○</span><div><b style="color:var(--gray)">Другие сроки</b><span>Показываем по запросу</span></div></div>
+    <div class="muted">Рассрочка и кредит — в одном месте. Деликатно подсказываем, что вам одобрят, без жёстких отказов на финале.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta green" data-go="next">Оформить рассрочку 12 мес.</div></div>`;}
+
+
+/* ---------- additional screens ---------- */
+function redirect(){return `${statusbar()}
+  <div class="apphead"><span class="logo">O</span><div class="title">Оформление рассрочки</div></div>
+  <div class="screen-body" style="justify-content:center;align-items:center;text-align:center;gap:14px">
+    <div class="spinner"></div>
+    <div class="sec-title">Загружаем страницу оформления</div>
+    <div class="muted">Бренд Ozon сохранён — это webview брокера.<br>Powered by Brokerage24.kz</div>
+    <div class="chip drop">потери на скорости загрузки</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Продолжить</div></div>`;}
+function iinManual(){return `${statusbar()}
+  <div class="apphead"><span class="logo">O</span><div class="title">Ввод ИИН</div></div>
+  <div class="screen-body">
+    <div class="muted" style="text-align:center">Узнайте решение от всех банков за 3 минуты</div>
+    <div class="field"><div><div class="lab">ИИН (вводится впервые)</div><div class="val" style="color:var(--gray-l)">_ _ _ _ _ _ _ _ _ _ _ _</div></div></div>
+    <div class="field"><div><div class="lab">Номер телефона</div><div class="val" style="color:var(--gray-l)">+7 (___) ___-__-__</div></div></div>
+    <div class="muted">У Ozon нет ИИН клиента — его вводят здесь впервые. Телефон можно подставить из профиля.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Далее</div></div>`;}
+function iinAuto(){return `${statusbar()}
+  <div class="apphead"><span class="logo">O</span><div class="title">Ввод ИИН</div></div>
+  <div class="screen-body">
+    <div class="muted" style="text-align:center">Узнайте решение от всех банков за 3 минуты</div>
+    <div class="field"><div><div class="lab">ИИН (ввод вручную)</div><div class="val" style="color:var(--gray-l)">_ _ _ _ _ _ _ _ _ _ _ _</div></div><span style="font-size:11px;color:var(--blue)">скан 📷</span></div>
+    <div class="field filled"><div><div class="lab">Телефон — из профиля Ozon</div><div class="val">+7 (701) ***-45-12</div></div><span>✓</span></div>
+    <div class="muted">Телефон подставлен автоматически. ИИН вводится впервые и сохраняется для будущих заявок.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Далее</div></div>`;}
+function otpScreen(o={}){return `${statusbar()}
+  <div class="apphead"><span class="back" data-go="back">‹</span><div class="title">Подтверждение</div></div>
+  <div class="screen-body" style="align-items:center">
+    <div style="font-size:40px;margin-top:10px">💬</div>
+    <div class="sec-title">Код из SMS</div>
+    <div class="muted" style="text-align:center">${o.auto?'Код подставлен автоматически':'Введите 4-значный код'}</div>
+    <div class="otp"><span class="f">4</span><span class="f">7</span><span class="${o.auto?'f':''}">${o.auto?'1':''}</span><span class="${o.auto?'f':''}">${o.auto?'9':''}</span></div>
+    ${o.auto?'<div class="chip fast">авто-OTP + ретраи</div>':'<div class="muted">Отправить код повторно</div>'}
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Далее</div></div>`;}
+function scoringSeq(){return `${statusbar()}
+  <div class="apphead" style="background:#7a8aa0"><div class="title">Решения банков</div></div>
+  <div class="screen-body">
+    <div style="text-align:center"><div class="muted">Шаг 3 из 3 · ждём ответы банков</div><div class="sec-title" style="font-size:20px;margin-top:4px">03:39</div></div>
+    <div class="seg green" style="cursor:default"><span class="si">✓</span><div><b>Народный Банк Казахстана</b><span>Одобрено · до 60 мес.</span></div></div>
+    <div class="seg red" style="cursor:default"><span class="si">✕</span><div><b>FREEDOM CREDIT</b><span>Отказано</span></div></div>
+    <div class="seg red" style="cursor:default"><span class="si">✕</span><div><b>Home Credit Bank</b><span>Отказано</span></div></div>
+    <div class="seg red" style="cursor:default"><span class="si">✕</span><div><b>Solva</b><span>Отказано</span></div></div>
+    <div class="muted">Заявка ушла во все банки сразу. Одобрил 1 из 4 — узкий пул и схожие риск-политики режут конверсию.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Выбрать Народный Банк</div></div>`;}
+function scoringParallel(){return `${statusbar()}
+  <div class="apphead"><div class="title">Решения банков</div></div>
+  <div class="screen-body">
+    <div class="sec-title">Заявка ушла во все банки (шире пул)</div>
+    <div class="seg green" style="cursor:default"><span class="si">✓</span><div><b>Народный Банк — одобрено</b><span>лучшие условия</span></div></div>
+    <div class="seg green" style="cursor:default"><span class="si">✓</span><div><b>Банк-партнёр (новый) — одобрено</b><span>другой риск-профиль</span></div></div>
+    <div class="seg amber" style="cursor:default"><span class="si">•</span><div><b>МФО — на проверке</b><span>резерв</span></div></div>
+    <div class="muted">Параллельный запрос уже работал — но раньше пул был узким. Некоррелирующие партнёры повышают шанс одобрения.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta green" data-go="next">Оформить у Народного Банка</div></div>`;}
+function bankRedirect(){return `${statusbar()}
+  <div class="apphead" style="background:#7a8aa0"><div class="title">Halyk Bank App</div></div>
+  <div class="screen-body" style="justify-content:center;align-items:center;text-align:center;gap:14px">
+    <div style="font-size:46px">📲</div>
+    <div class="sec-title">Откройте приложение банка</div>
+    <div class="muted">Нужно скачать приложение Халык, войти и найти заявку. Заявка часто теряется.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Перейти в банк</div></div>`;}
+function esign(o={}){return `${statusbar()}
+  <div class="apphead"><span class="logo">O</span><div class="title">Подписание договора</div></div>
+  <div class="screen-body">
+    <div class="muted" style="text-align:center">Селфи пройдено ✓ · подпишите договор кодом из СМС</div>
+    <div class="field"><div><div class="lab">Договор займа</div><div class="val">№ FFC-2026-…</div></div><span style="font-size:11px;color:var(--blue)">читать</span></div>
+    ${o.plain
+      ? '<div class="field"><div><div class="lab">Согласия</div><div class="val" style="color:var(--gray-l)">5 пунктов — отметьте все</div></div></div>'
+      : '<div class="seg green" style="cursor:default"><span class="si">✓</span><div><b>Согласия отмечены</b><span>оптимизировали число галочек</span></div></div>'}
+    <div class="cta ghost" style="margin-top:4px">Получить код в СМС</div>
+    <div class="otp"><span class="f">7</span><span class="f">1</span><span class="f">9</span><span class="f">3</span></div>
+    <div class="muted" style="text-align:center">Подпись ПЭП по СМС, без перехода в приложение банка</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta ${o.plain?'':'green'}" data-go="next">Подтвердить и подписать</div></div>`;}
+function qrScreen(){
+  const cells=Array.from({length:49},()=>Math.random()>.45?'':'o').map(c=>`<i class="${c}"></i>`).join("");
+  return `${statusbar()}
+  <div class="apphead"><span class="back" data-go="back">‹</span><div class="title">Оплата по QR</div></div>
+  <div class="screen-body" style="align-items:center">
+    <div class="muted" style="text-align:center">Отсканируйте код в приложении вашего банка</div>
+    <div class="qr-box">${cells}</div>
+    <div class="bank-opt sel" style="width:100%"><span class="dot" style="background:#FFD24D;color:#0A1F44">K</span>Kaspi.kz</div>
+    <div class="bank-opt" style="width:100%"><span class="dot" style="background:#0FA968">F</span>Freedom Bank</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Открыть приложение банка</div></div>`;}
+function bankApp(){return `${statusbar()}
+  <div class="apphead" style="background:#1A1A2E"><div class="title">Kaspi.kz</div></div>
+  <div class="screen-body">
+    <div class="limit-card"><div class="lab">Доступный лимит рассрочки</div><div class="big">до 850 000 ₸</div></div>
+    <div style="display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px">
+      <div style="font-size:24px">${PROD.emoji}</div><div style="flex:1;font-size:12.5px;font-weight:600">${PROD.name}</div><div style="font-weight:800;font-size:13px">${PROD.price}</div>
+    </div>
+    <div class="muted">Вы уже авторизованы. Подтвердите покупку в рассрочку 0-0-12.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Подтвердить рассрочку</div></div>`;}
+function bnplSelect(){return `${statusbar()}
+  <div class="apphead"><span class="back" data-go="back">‹</span><div class="title">Оплата через BNPL</div></div>
+  <div class="screen-body">
+    <div class="sec-title">Выберите BNPL-сервис</div>
+    <div class="muted">Свой лимит вы видите в приложении выбранного сервиса</div>
+    <div class="bank-opt sel"><span class="dot" style="background:#7C3AED">S</span>Solva · оплата из лимита</div>
+    <div class="bank-opt"><span class="dot" style="background:#2563EB">A</span>Aerpay · оплата из лимита</div>
+    <div class="bank-opt"><span class="dot" style="background:#E8930C">+</span>Другой сервис BNPL</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Оплатить из лимита</div></div>`;}
+function bnplConfirm(){return `${statusbar()}
+  <div class="apphead" style="background:#5B21B6"><div class="title">Solva BNPL</div></div>
+  <div class="screen-body">
+    <div class="muted" style="text-align:center;margin-top:6px">Ваш лимит вы видите в приложении Solva</div>
+    <div style="display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px">
+      <div style="font-size:24px">${PROD.emoji}</div><div style="flex:1;font-size:12.5px;font-weight:600">${PROD.name}</div><div style="font-weight:800;font-size:13px">${PROD.price}</div>
+    </div>
+    <div class="sec-title" style="margin-top:6px">Разбить на 4 платежа</div>
+    <div class="muted">4 × 47 498 ₸ каждые 2 недели. Лимит одобрен ранее — заявка не нужна.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Подтвердить оплату</div></div>`;}
+function prescoreLoad(){return `${statusbar()}
+  <div class="apphead"><div class="title">Подбор условий</div></div>
+  <div class="screen-body" style="align-items:center;justify-content:center;text-align:center;gap:6px">
+    <div class="spinner"></div>
+    <div class="sec-title">Проверяем доступные условия</div>
+    <div class="muted">С вашего согласия запрашиваем оценку долговой нагрузки (КДН/КДД) в кредитном бюро / у брокера</div>
+    <div class="chip fast" style="margin-top:8px">софт-проверка · без следа в кредитной истории</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta" data-go="next">Показать продукты</div></div>`;}
+function prescoreOffers(){return `${statusbar()}
+  <div class="apphead"><span class="back" data-go="back">‹</span><div class="title">Подбор условий оплаты</div></div>
+  <div class="screen-body">
+    <div class="muted">Подобрали под вашу долговую нагрузку:</div>
+    <div class="seg green" data-go="next"><span class="si">●</span><div><b>Кредит 24 мес.</b><span>Высокая вероятность одобрения</span></div></div>
+    <div class="seg amber" data-go="next"><span class="si">●</span><div><b>Рассрочка 6 мес. — меньшая сумма</b><span>Подойдёт под вашу нагрузку</span></div></div>
+    <div class="seg red"><span class="si">●</span><div><b>Кредит 36 мес.</b><span>Превышает лимит долга — недоступно</span></div></div>
+    <div class="muted">Вы видите только то, что одобрят → меньше отказов.</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta green" data-go="next">Оформить кредит 24 мес.</div></div>`;}
+function done(title,note){return `${statusbar()}
+  <div class="apphead"><div class="title">Готово</div></div>
+  <div class="screen-body" style="align-items:center;text-align:center">
+    <div class="success-ic">✓</div>
+    <div class="sec-title" style="font-size:17px">${title}</div>
+    <div style="display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;margin-top:6px">
+      <div style="font-size:24px">${PROD.emoji}</div><div style="flex:1;font-size:12px;font-weight:600;text-align:left">${PROD.name}</div><div style="font-weight:800;font-size:13px">${PROD.price}</div>
+    </div>
+    <div class="muted" style="margin-top:8px">${note}</div>
+  </div>
+  <div style="padding:14px 16px"><div class="cta green" data-go="restart">Пройти сценарий заново</div></div>`;}
+
+/* ---------- engine ---------- */
+const ORDER=["current","proposed"];
+let activeKey="current", idx=0, subview=null, subIdx=0;
+
+function renderPaths(){
+  document.getElementById("paths").innerHTML=ORDER.map(k=>{
+    const x=PATHS[k];
+    return `<button class="path-btn ${k===activeKey?'active':''}" data-k="${k}">
+      <div class="tag">${x.tag}</div><h3>${x.title}</h3>
+      <div class="conv ${x.convClass}">Конв. ${x.conv}</div></button>`;
+  }).join("");
+  document.querySelectorAll(".path-btn").forEach(b=>b.onclick=()=>{activeKey=b.dataset.k;idx=0;subview=null;subIdx=0;render();});
+}
+function currentScreenHTML(){
+  if(subview){ return SUBVIEWS[subview][subIdx](); }
+  return PATHS[activeKey].steps[idx].scr();
+}
+function renderScreen(){
+  const step=PATHS[activeKey].steps[idx];
+  const scr=document.getElementById("screen");
+  scr.innerHTML=currentScreenHTML();
+  // badge (hide while in subview to keep it clean)
+  if(!subview){
+    if(step.type==="drop"){const b=document.createElement("div");b.className="dropbadge";b.textContent="точка отвала";scr.appendChild(b);}
+    if(step.type==="fast"){const b=document.createElement("div");b.className="fastbadge";b.textContent="улучшено";scr.appendChild(b);}
+  }
+  scr.querySelectorAll('[data-sub]').forEach(el=>{ el.style.cursor="pointer"; el.onclick=()=>openSub(el.getAttribute("data-sub")); });
+  scr.querySelectorAll('[data-subback]').forEach(el=>{ el.style.cursor="pointer"; el.onclick=()=>{ if(subIdx>0){subIdx--;render();} else {subview=null;subIdx=0;render();} }; });
+  scr.querySelectorAll('[data-go]').forEach(el=>{
+    el.style.cursor="pointer";
+    el.onclick=()=>{
+      const go=el.getAttribute("data-go");
+      if(go==="next") next();
+      else if(go==="back") prev();
+      else if(go==="restart"){idx=0;subview=null;subIdx=0;render();}
+    };
+  });
+}
+function openSub(name){ subview=name; subIdx=0; render(); }
+function renderDots(){
+  const steps=PATHS[activeKey].steps;
+  document.getElementById("dots").innerHTML=steps.map((_,i)=>
+    `<i class="${i===idx?'on':(i<idx?'done':'')}"></i>`).join("");
+}
+function renderPanel(){
+  const x=PATHS[activeKey], step=x.steps[idx], last=idx===x.steps.length-1;
+  const inSub = !!subview;
+  const subLabel = {parts:"Рассрочка / кредит", qr:"Оплата по QR", bnpl:"Оплата через BNPL"}[subview];
+  document.getElementById("panel").innerHTML=`
+    <div class="ptag">${x.tag}</div>
+    <h2>${x.title}</h2>
+    <p class="plead">Кликайте по элементам на экране телефона — кнопки, карточки и поля работают как в приложении. Можно листать шаги и кнопками ниже.</p>
+    <div class="metrics">${x.metrics.map(m=>`<div class="metric"><div class="mv">${m[0]}</div><div class="ml">${m[1]}</div></div>`).join("")}</div>
+    <div class="stepinfo ${inSub?'fast':step.type}">
+      <div class="si-top"><div class="si-num">${inSub?'•':step.n}</div><div class="si-h">${inSub?subLabel:step.h}</div></div>
+      <div class="si-d">${inSub?'Ветка оплаты внутри чекаута. «Назад» вернёт к выбору способа. Рассрочка и кредит подаются вместе — прескоринг подсвечивает одобренные варианты.':step.d}</div>
+      <div class="chips">${(inSub?["кликабельная ветка"]:step.chips).map(c=>`<span class="chip fast">${c}</span>`).join("")}</div>
+    </div>
+    <div class="nav">
+      <button id="prev" ${(idx===0&&!inSub)?'disabled':''}>‹ Назад</button>
+      <button id="nextb" class="primary">${(last&&!inSub)?'↻ Заново':'Далее ›'}</button>
+    </div>
+    <div class="hint">${inSub?('Ветка «'+subLabel+'» · шаг чекаута'):('Шаг '+(idx+1)+' из '+x.steps.length)} · сценарий «${x.title}»</div>`;
+  document.getElementById("prev").onclick=prev;
+  document.getElementById("nextb").onclick=()=>{ (last&&!subview)?(idx=0,render()):next(); };
+}
+function next(){
+  if(subview){
+    const sv=SUBVIEWS[subview];
+    if(subIdx<sv.length-1){ subIdx++; render(); return; }
+    // end of subview
+    if(subview==="parts"){ subview=null; subIdx=0; if(idx<PATHS[activeKey].steps.length-1) idx++; render(); return; }
+    // qr/bnpl terminal: restart
+    idx=0; subview=null; subIdx=0; render(); return;
+  }
+  const s=PATHS[activeKey].steps; if(idx<s.length-1){idx++;render();}
+}
+function prev(){
+  if(subview){ if(subIdx>0){subIdx--;} else {subview=null;subIdx=0;} render(); return; }
+  if(idx>0){idx--;render();}
+}
+function render(){renderPaths();renderScreen();renderDots();renderPanel();}
+render();
+</script>
+</body>
+</html>
